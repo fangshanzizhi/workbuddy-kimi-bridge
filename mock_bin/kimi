@@ -1,0 +1,5 @@
+#!/bin/bash
+# kimi wire mock wrapper
+# 将 bridge 的 `kimi --wire --session <sid>` 调用转发到 mock_kimi.py
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec /c/Users/lenovo/AppData/Local/Programs/Python/Python312/python.exe "${SCRIPT_DIR}/../mock_kimi.py" "$@"

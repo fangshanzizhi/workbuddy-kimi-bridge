@@ -1,0 +1,131 @@
+syntax = "proto3";
+package bridge;
+
+service BridgeCore {
+  // 进程管理
+  rpc Spawn(SpawnRequest) returns (SpawnResponse);
+  rpc StopProcess(StopRequest) returns (StopResponse);
+  rpc GetProcessStatus(StatusRequest) returns (ProcessStatus);
+  rpc SampleProcess(SampleRequest) returns (SampleResponse);
+
+  // Wire 协议交互
+  rpc SendPrompt(SendPromptRequest) returns (stream Event);
+  rpc SubmitApproval(ApprovalSubmission) returns (ApprovalResponse);
+
+  // 事件订阅
+  rpc SubscribeEvents(SubscribeRequest) returns (stream Event);
+}
+
+message SpawnRequest {
+  string session_id = 1;
+  string prompt = 2;
+  string cli_mode = 3;
+  string cli_path = 4;
+  repeated string cli_args = 5;
+  string cwd = 6;
+  int32 timeout_sec = 7;
+}
+
+message SpawnResponse {
+  string session_id = 1;
+  int64 pid = 2;
+  bool success = 3;
+  string error = 4;
+}
+
+message StopRequest {
+  string session_id = 1;
+  bool force = 2;
+}
+
+message StopResponse {
+  string session_id = 1;
+  bool success = 2;
+  string error = 3;
+}
+
+message StatusRequest {
+  string session_id = 1;
+}
+
+message ProcessStatus {
+  string session_id = 1;
+  int64 pid = 2;
+  bool alive = 3;
+  int32 exit_code = 4;
+}
+
+message SampleRequest {
+  int64 pid = 1;
+}
+
+message SampleResponse {
+  double cpu_percent = 1;
+  double memory_mb = 2;
+  double memory_percent = 3;
+  int32 num_fds = 4;
+}
+
+message SendPromptRequest {
+  string session_id = 1;
+  string prompt = 2;
+}
+
+message ApprovalSubmission {
+  string session_id = 1;
+  string request_id = 2;
+  bool approved = 3;
+  string reason = 4;
+}
+
+message ApprovalResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message SubscribeRequest {
+  repeated string session_ids = 1;
+}
+
+message Event {
+  string session_id = 1;
+  int64 timestamp_ms = 2;
+
+  oneof payload {
+    InitializedEvent initialized = 10;
+    TextPartEvent text_part = 11;
+    ApprovalRequestEvent approval_request = 12;
+    StatusUpdateEvent status_update = 13;
+    ProcessExitEvent process_exit = 14;
+    ErrorEvent error = 15;
+  }
+}
+
+message InitializedEvent {
+  string protocol_version = 1;
+}
+
+message TextPartEvent {
+  string text = 1;
+}
+
+message ApprovalRequestEvent {
+  string request_id = 1;
+  string command = 2;
+  string description = 3;
+}
+
+message StatusUpdateEvent {
+  string status = 1;
+  string message = 2;
+}
+
+message ProcessExitEvent {
+  int32 exit_code = 1;
+  string stderr_tail = 2;
+}
+
+message ErrorEvent {
+  string code = 1;
+  string message = 2;
+}

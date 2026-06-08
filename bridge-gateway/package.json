@@ -1,0 +1,31 @@
+{
+  "name": "bridge-gateway",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint",
+    "ws": "tsx server.ts",
+    "ws:dev": "tsx watch server.ts"
+  },
+  "dependencies": {
+    "ioredis": "^5",
+    "next": "14.2.0",
+    "react": "^18",
+    "react-dom": "^18",
+    "ws": "^8"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@types/ws": "^8",
+    "autoprefixer": "^10",
+    "postcss": "^8",
+    "tailwindcss": "^3",
+    "tsx": "^4.22.4",
+    "typescript": "^5"
+  }
+}
